@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Break Optimizer</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--line:#2b3b54;--txt:#f3f6fb;--muted:#9eacc1;--green:#39d98a;--red:#ff6b6b;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:20px 18px 12px;background:#101827;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.brand{font-size:22px;font-weight:850;letter-spacing:.2px}.tag{color:var(--muted);font-size:11px;letter-spacing:1.5px;margin-top:3px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 14px;background:#101827;position:sticky;top:68px;z-index:4}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 12px;border-radius:12px;font-weight:700}
+nav button.active{background:#254b42;color:#b9ffdb;border-color:#2f8e69}
+main{padding:14px;max-width:850px;margin:auto}.view{display:none}.view.active{display:block}
+h2{font-size:19px;margin:8px 0 14px}.sub{color:var(--muted);font-size:13px;margin-top:-8px;margin-bottom:15px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px}
+.metric{font-size:25px;font-weight:850;margin-top:7px}.metric.green{color:var(--green)}.metric.red{color:var(--red)}
+.small{font-size:12px;color:var(--muted)}.panel{margin-top:12px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0c1524;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font-size:16px}
+textarea{min-height:75px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.primary,.action{border:0;background:#27a875;color:#041b12;font-weight:850;border-radius:11px;padding:12px 14px;font-size:14px}
+button.secondary{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:11px;padding:11px 13px;font-weight:750}
+button.danger{border:1px solid #743d48;background:#321d28;color:#ffb3b3;border-radius:10px;padding:8px 10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.itemtop{display:flex;justify-content:space-between;gap:10px;font-weight:800}.itemmeta{font-size:12px;color:var(--muted);margin-top:5px}
+.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#24354b;color:#c7d7ed}
+.empty{color:var(--muted);padding:18px 4px;text-align:center}
+.result{font-size:26px;font-weight:900;color:var(--green);margin-top:7px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px 10px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand">🏈 Break Optimizer</div><div class="tag">RIP. HIT. REPEAT.</div></header>
+<nav id="tabs">
+<button class="active" data-view="dashboard">Dashboard</button>
+<button data-view="breaks">Breaks</button>
+<button data-view="calculator">Profit Maximizer</button>
+<button data-view="customers">Customers</button>
+<button data-view="backup">Backup</button>
+</nav>
+<main>
+<section id="dashboard" class="view active">
+<h2>Break room</h2><div class="sub">Your card-breaking operation at a glance.</div>
+<div class="cards">
+<div class="card"><div class="small">Active breaks</div><div class="metric" id="activeCount">0</div></div>
+<div class="card"><div class="small">Completed breaks</div><div class="metric" id="doneCount">0</div></div>
+<div class="card"><div class="small">Total revenue</div><div class="metric green" id="revenue">$0</div></div>
+<div class="card"><div class="small">Net profit</div><div class="metric green" id="profit">$0</div></div>
+</div>
+<div class="panel"><div class="itemtop">Recent breaks <span class="pill">LOCAL DATA</span></div><div id="recentBreaks" class="empty">No breaks yet. Add your first break to get started.</div></div>
+<div class="panel"><b>Getting started</b><p class="small">Create a break, enter the product and costs, then use Profit Maximizer to work out team pricing. Your records are stored in this browser on this iPhone.</p></div>
+</section>
+
+<section id="breaks" class="view">
+<h2>Breaks</h2><div class="sub">Create and track your hobby, retail, team and division breaks.</div>
+<div class="panel">
+<b id="breakFormTitle">Add a break</b>
+<input type="hidden" id="breakId">
+<label>Break name</label><input id="bName" placeholder="e.g. 2026 Topps Chrome Hobby">
+<div class="row"><div><label>Format</label><select id="bFormat"><option>32-Team PYT</option><option>Divisions</option><option>Conferences</option><option>College Conferences</option><option>NIL / Player</option><option>Random Team</option><option>Other</option></select></div><div><label>Status</label><select id="bStatus"><option>Active</option><option>Completed</option></select></div></div>
+<div class="row"><div><label>Product cost ($)</label><input id="bCost" type="number" min="0" step=".01" placeholder="0"></div><div><label>Inbound shipping ($)</label><input id="bShip" type="number" min="0" step=".01" placeholder="0"></div></div>
+<div class="row"><div><label>Target profit ($)</label><input id="bTarget" type="number" min="0" step=".01" placeholder="200"></div><div><label>Revenue collected ($)</label><input id="bRevenue" type="number" min="0" step=".01" placeholder="0"></div></div>
+<label>Notes</label><textarea id="bNotes" placeholder="Chase cards, shipping rules, unpaid claims..."></textarea>
+<div class="actions"><button class="primary" id="saveBreak">Save break</button><button class="secondary" id="cancelBreak">Clear</button></div>
+</div>
+<div class="panel"><b>All breaks</b><div id="breakList" class="empty">No breaks saved yet.</div></div>
+</section>
+
+<section id="calculator" class="view">
+<h2>Profit Maximizer</h2><div class="sub">Work out the total amount you need to collect and an average price per spot.</div>
+<div class="panel">
+<div class="row"><div><label>Product cost ($)</label><input id="cCost" type="number" value="250" min="0" step=".01"></div><div><label>Shipping / fees ($)</label><input id="cShip" type="number" value="20" min="0" step=".01"></div></div>
+<div class="row"><div><label>Target profit ($)</label><input id="cProfit" type="number" value="150" min="0" step=".01"></div><div><label>Number of spots</label><input id="cSpots" type="number" value="32" min="1" step="1"></div></div>
+<div class="row"><div><label>Price increment ($)</label><select id="cIncrement"><option value="1">$1</option><option value="5" selected>$5</option><option value="10">$10</option></select></div><div><label>Maximum spot price ($)</label><input id="cMax" type="number" placeholder="No limit" min="0" step=".01"></div></div>
+<hr><div class="small">Required revenue</div><div class="result" id="cRequired">$420</div><div class="small" style="margin-top:12px">Suggested average spot price</div><div class="metric" id="cAverage">$15</div><div class="small" id="cExplain">Rounded up to your selected increment.</div>
+<button class="primary" style="margin-top:14px;width:100%" id="calcNow">Calculate</button>
+</div>
+<div class="panel"><b>Pricing reminder</b><p class="small">This gives you an average spot price. For PYT pricing, distribute that total across teams based on checklist strength, rookie demand, chase potential and your preferred price ceiling.</p></div>
+</section>
+
+<section id="customers" class="view">
+<h2>Customers</h2><div class="sub">Keep customer contact, shipping and break notes on this device.</div>
+<div class="panel"><b>Add customer</b>
+<input type="hidden" id="customerId">
+<label>Name</label><input id="custName" placeholder="Customer name">
+<label>Shipping address</label><textarea id="custAddress" placeholder="Street, city, state, ZIP"></textarea>
+<label>Shipping preferences / notes</label><textarea id="custNotes" placeholder="No vet base, only send big hits, stack shipments..."></textarea>
+<div class="actions"><button class="primary" id="saveCustomer">Save customer</button><button class="secondary" id="clearCustomer">Clear</button></div>
+</div>
+<div class="panel"><b>Customer list</b><div id="customerList" class="empty">No customers saved yet.</div></div>
+</section>
+
+<section id="backup" class="view">
+<h2>Backup & restore</h2><div class="sub">Keep a copy of your Break Optimizer records somewhere safe.</div>
+<div class="panel"><b>Export backup</b><p class="small">Download a JSON backup containing your breaks and customer records.</p><button class="primary" id="exportData">Export backup</button></div>
+<div class="panel"><b>Restore backup</b><p class="small">Choose a previously exported Break Optimizer JSON file. Restoring replaces the data currently stored in this browser.</p><input type="file" id="importFile" accept=".json,application/json"><button class="secondary" id="importData" style="margin-top:10px">Restore selected backup</button></div>
+<div class="panel"><b>Where is my data?</b><p class="small">This starter version saves records in this browser on this iPhone. It does not send customer details to a server. Clearing Safari website data, removing browser data, or changing devices can remove records. Export backups regularly.</p></div>
+</section>
+<footer>Break Optimizer • Local-first starter • Your records stay on this device</footer>
+</main>
+<script>
+const KEY='breakOptimizer.v1';
+let db={breaks:[],customers:[]};
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function show(view){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+function clearBreak(){['breakId','bName','bCost','bShip','bTarget','bRevenue','bNotes'].forEach(id=>$(id).value='');$('bFormat').value='32-Team PYT';$('bStatus').value='Active';$('breakFormTitle').textContent='Add a break'}
+$('cancelBreak').onclick=clearBreak;
+$('saveBreak').onclick=()=>{
+ const name=$('bName').value.trim();if(!name){alert('Enter a break name first.');return}
+ const id=$('breakId').value||String(Date.now());
+ const item={id,name,format:$('bFormat').value,status:$('bStatus').value,cost:+$('bCost').value||0,ship:+$('bShip').value||0,target:+$('bTarget').value||0,revenue:+$('bRevenue').value||0,notes:$('bNotes').value,updated:new Date().toISOString()};
+ const i=db.breaks.findIndex(x=>x.id===id);if(i>=0)db.breaks[i]=item;else db.breaks.unshift(item);
+ persist();clearBreak();show('breaks');
+};
+function editBreak(id){const b=db.breaks.find(x=>x.id===id);if(!b)return;$('breakId').value=b.id;$('bName').value=b.name;$('bFormat').value=b.format;$('bStatus').value=b.status;$('bCost').value=b.cost;$('bShip').value=b.ship;$('bTarget').value=b.target;$('bRevenue').value=b.revenue;$('bNotes').value=b.notes;$('breakFormTitle').textContent='Edit break';window.scrollTo(0,0)}
+function delBreak(id){if(confirm('Delete this break?')){db.breaks=db.breaks.filter(x=>x.id!==id);persist()}}
+function clearCust(){['customerId','custName','custAddress','custNotes'].forEach(id=>$(id).value='')}
+$('clearCustomer').onclick=clearCust;
+$('saveCustomer').onclick=()=>{let name=$('custName').value.trim();if(!name){alert('Enter a customer name first.');return}let id=$('customerId').value||String(Date.now());let c={id,name,address:$('custAddress').value,notes:$('custNotes').value};let i=db.customers.findIndex(x=>x.id===id);if(i>=0)db.customers[i]=c;else db.customers.push(c);persist();clearCust()};
+function editCustomer(id){let c=db.customers.find(x=>x.id===id);if(!c)return;$('customerId').value=c.id;$('custName').value=c.name;$('custAddress').value=c.address;$('custNotes').value=c.notes;show('customers');window.scrollTo(0,0)}
+function delCustomer(id){if(confirm('Delete this customer?')){db.customers=db.customers.filter(x=>x.id!==id);persist()}}
+function render(){
+ const active=db.breaks.filter(b=>b.status==='Active'),done=db.breaks.filter(b=>b.status==='Completed');
+ const revenue=db.breaks.reduce((s,b)=>s+b.revenue,0),profit=db.breaks.reduce((s,b)=>s+b.revenue-b.cost-b.ship,0);
+ $('activeCount').textContent=active.length;$('doneCount').textContent=done.length;$('revenue').textContent=money(revenue);$('profit').textContent=money(profit);$('profit').className='metric '+(profit>=0?'green':'red');
+ const line=b=>`<div class="item"><div class="itemtop"><span>${esc(b.name)}</span><span class="pill">${esc(b.status)}</span></div><div class="itemmeta">${esc(b.format)} · Revenue ${money(b.revenue)} · Cost ${money(b.cost+b.ship)} · Net ${money(b.revenue-b.cost-b.ship)}</div><div class="actions"><button class="secondary" onclick="editBreak('${b.id}')">Edit</button><button class="danger" onclick="delBreak('${b.id}')">Delete</button></div></div>`;
+ $('recentBreaks').innerHTML=db.breaks.length?db.breaks.slice(0,4).map(line).join(''):'No breaks yet. Add your first break to get started.';
+ $('breakList').innerHTML=db.breaks.length?db.breaks.map(line).join(''):'No breaks saved yet.';
+ $('customerList').innerHTML=db.customers.length?db.customers.map(c=>`<div class="item"><div class="itemtop">${esc(c.name)}</div><div class="itemmeta">${esc(c.address||'No address saved')}<br>${esc(c.notes||'No notes')}</div><div class="actions"><button class="secondary" onclick="editCustomer('${c.id}')">Edit</button><button class="danger" onclick="delCustomer('${c.id}')">Delete</button></div></div>`).join(''):'No customers saved yet.';
+}
+function calculate(){let total=(+$('cCost').value||0)+(+$('cShip').value||0)+(+$('cProfit').value||0),spots=Math.max(1,+$('cSpots').value||1),inc=+$('cIncrement').value||5,avg=Math.ceil((total/spots)/inc)*inc,max=+$('cMax').value||0;$('cRequired').textContent=money(total);$('cAverage').textContent=money(avg);$('cExplain').textContent=`${spots} spots × ${money(avg)} = ${money(spots*avg)} (${money(spots*avg-total)} above target).`+(max&&avg>max?` Warning: suggested average exceeds your ${money(max)} maximum.`:'')}
+$('calcNow').onclick=calculate;['cCost','cShip','cProfit','cSpots','cIncrement','cMax'].forEach(id=>$(id).addEventListener('input',calculate));
+$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),...db},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='break-optimizer-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importData').onclick=()=>{let f=$('importFile').files[0];if(!f){alert('Choose a backup file first.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.breaks)||!Array.isArray(x.customers))throw Error();if(confirm('Replace current local data with this backup?')){db={breaks:x.breaks,customers:x.customers};persist();alert('Backup restored.')}}catch(e){alert('That file does not look like a valid Break Optimizer backup.')}};r.readAsText(f)};
+render();calculate();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
